@@ -1,775 +1,235 @@
-# Samuel Store — E-Commerce Web Application
+# E-Commerce Web App — A Young Devs Open-Source Learning Project
 
-A full-stack e-commerce platform built with React (Vite), Node.js (Express), and MySQL.
-Developed as a final project for **EWA408510 – E-Commerce and Web Application** at UNILAK.
+A full-stack e-commerce web application built with **React (Vite)**, **Node.js (Express)**, and **MySQL**, maintained by [Young Devs Ltd](https://youngdevsofficial.com) as an open-source learning project for students and learners.
 
-**Student:** Samuel Bondo ---
-**Institution:** UNILAK — Faculty of Computing and Information Sciences ---
-**Course:** EWA408510 – E-Commerce and Web Application, 2025–2026
+Use it to learn how a real online store fits together: a storefront, a REST API, authentication, a relational database, payments, and an admin dashboard — then fork it, break it, improve it, and make it your own.
 
----
-
-## Live Deployment
-
-| Service | URL |
-|---------|-----|
-| Frontend (Vercel) | https://samuel-store.vercel.app |
-| Backend API (Render) | https://samuel-store-server.onrender.com |
-| GitHub Repository | https://github.com/samuelbondo/ecommerce-web-app |
-| Cloud Database | Aiven MySQL 8.4 — Amsterdam (DigitalOcean) |
-
-> Note: The Render free tier spins down after inactivity. The first request may take 30–50 seconds. This is normal on the free plan.
+> **New here?** Start with [Getting started](#getting-started). The recommended setup is completely free and runs on your own computer — no paid cloud account is needed.
 
 ---
+
+## What you can learn from this project
+
+- Building a React single-page app with routing, context, and protected routes
+- Designing a REST API with Express and organizing it into routes, controllers, and middleware
+- Modeling a relational database (users, products, categories, orders, reviews, coupons, wishlists) and querying it with parameterized SQL
+- Authentication with JWT, bcrypt password hashing, and Google/Facebook OAuth
+- Cart, checkout, and order workflows, including PayPal sandbox payments
+- Role-based access control for customers vs. admins
+- File uploads, email notifications, and an AI chat assistant integration
+- Running the whole stack locally with Docker Compose
 
 ## Features
 
-### 🛍️ Shopping & Products
-- Responsive homepage with hero banner, featured products, and customer testimonials
-- Product listing page with search bar, AI semantic search, category filter, price filter, and sort
-- Product detail page with unified image gallery (product images + variant images in one strip)
-- **Price range display** — shows "From $X — $Y" on listing cards and detail page when variants have different prices; updates to exact price on variant selection
-- Product variants — each variant has its own price, stock, SKU, and image; selecting a variant swaps the main image, price, and stock atomically
-- **Color swatches** — color option values render as image thumbnails; out-of-stock variants shown greyed with diagonal slash (not hidden)
-- **Thumbnail auto-select** — clicking a gallery thumbnail auto-selects the matching variant and updates price/stock
-- Shopping cart with quantity controls (+/−), item removal, variant name display, and live total
-- Checkout page — saved address picker + manual address entry fallback; variant name shown in order summary
-- PayPal / Debit & Credit Card payment — live PayPal SDK integration
-- Cash on Delivery (COD) payment option
-- Order confirmation page — shows order ID, full itemized list with images and variant names, address, payment method, total
-- Order history page — all past orders with status badge, tracking steps, and item details
+**Storefront**
 
-- **Navbar** — avatar dropdown with My Dashboard, My Orders, Admin Panel, and Logout; logout clears all state and navigates with `replace: true`
-- Logout button is inside the avatar dropdown on desktop and clearly highlighted in red at the bottom of the mobile drawer
-- Mobile drawer shows user card (avatar + name + role) at the top for instant identity confirmation
+- Product catalog with categories, search, filtering, sorting, and pagination
+- Product detail pages with image galleries and customer reviews
+- Shopping cart, wishlist, and coupon codes
+- Checkout with PayPal (sandbox) payments and order tracking
+- User accounts: register, login, profile, addresses, order history
+- Google and Facebook social login
+- AI shopping assistant chat (optional, needs a free Gemini API key)
+- Dark/light mode and a fully responsive layout
 
----
+**Admin dashboard**
 
-### 🔐 Authentication
-- Email + password registration and login (JWT, 7-day expiry)
-- Bcrypt password hashing (salt rounds: 10)
-- Google OAuth 2.0 — one-click sign in / sign up with Google account
-- Facebook OAuth 2.0 — one-click sign in / sign up with Facebook account
-- Dual auth — users can link Google to an email account and use either method
-- OTP-based forgot password — 3-step flow (email → 6-digit code → new password)
-- OTP codes expire in 10 minutes and are single-use
-- Reset tokens are short-lived JWTs (5 min, purpose-scoped)
-- Role-based access control — `admin` and `customer` roles
-- JWT middleware (`authenticate`) protects all private routes
-- `requireAdmin` middleware protects all admin routes
+- Sales statistics and charts
+- Product, category, order, user, review, and coupon management
+- Inventory and order-status management
 
----
+**Backend**
 
-### 👤 Customer Dashboard
-- **Overview** — real order stats (total orders, total spent, pending, delivered), recent orders, product recommendations
-- **My Orders** — full order history, order tracking steps, view order details, download HTML invoice
-- **Profile** — avatar upload (base64, max 1.5MB), personal info edit, password change, login activity, linked accounts (Google/Facebook)
-- **Addresses** — up to 5 saved addresses, set default address, used automatically at checkout
-- **Reviews** — view all submitted reviews, edit rating/comment, delete review
-  - Review button appears per item in Order History for any non-cancelled order
-  - One review per product per user — enforced server-side
-  - Once reviewed, button is replaced with ✓ Reviewed label
-- **Messages** — full chat with AI assistant or live support agent
-  - Edit own messages within 15-minute window; soft-delete own messages
-  - Closed conversation shows resolved banner + 1–5 star rating prompt with optional comment
-  - Rating submitted once per conversation; existing rating shown on reload
-- **Settings** — notification preferences (email orders, email promos, newsletter, SMS) saved to DB
+- REST API with JWT authentication and role-based authorization
+- MySQL database with a ready-made schema and seed data (30+ products)
+- Image uploads with Cloudinary (optional), email with Nodemailer (optional)
+- Security middleware: Helmet, CORS, rate limiting, and input validation
 
----
+## Screenshots
 
-### ⚡ Admin Dashboard
-- **Overview** — revenue, orders, customers, products, today's sales, monthly sales, low stock alerts, out-of-stock count
-- **Orders** — list all orders, search by name/ID, filter by status, bulk status update, export CSV
-  - View order modal — customer info, items, shipping address, update delivery status
-  - 💵 Mark as Paid — updates `payment_status = paid` for COD orders (hidden once paid)
-  - 📧 Resend Receipt — resends branded HTML receipt email to customer
-  - 🖨️ Print Invoice — opens print-ready HTML invoice in new tab
-  - 🗑 Delete Order — with confirmation dialog
-- **Customers** — list all customers, search, view profile, edit info, change role, suspend/activate, reset password, send OTP reset link, admin notes, delete
-- **Products** — list all products, create, edit, delete, duplicate, toggle visibility, toggle featured
-  - **Unified product modal** — all sections (details, gallery, variants) in one scrollable form; no tabs
-  - After creating a product, image gallery and variants sections appear inline immediately
-  - **Quick category create** — "+ New" button next to category dropdown creates a category without leaving the modal
-  - **Drag & drop gallery** — multi-file upload with drag & drop; hover to set main image or remove
-  - **Inline variant table** — Shopify-style table with inline row editing; click ✏️ to edit any variant directly in the table
-  - Variant image upload on the row — hover the image cell to upload; image previews in the table
-  - Stock color coding in variant table — red (out of stock), amber (≤5), green (healthy)
-  - Product options (e.g. Size, Color) and variants (combination, price, stock, SKU, image)
-- **Categories** — create, edit, delete categories
-- **Inventory** — view all products sorted by stock, update stock levels, low stock and out-of-stock indicators
-- **Reviews** — list all reviews, approve/reject, admin reply, delete
-- **Banners** — manage homepage hero banners (title, subtitle, image, link, active toggle, sort order)
-- **Live Chat** — view all customer conversations, take over from AI, reply as admin, release back to AI, close conversation (ticket closure), reopen closed conversation, delete conversation
-  - Closed conversations are locked — no replies, edits, or deletes until reopened
-  - Per-message edit and hard-delete (admin moderation, open conversations only)
-  - Support rating KPI bar (average score + total count)
-  - Ratings management modal — toggle each rating Public or Private
-  - Public ratings feed the homepage testimonials section
-- **Reports** — monthly revenue chart (last 6 months), top 5 selling products
-- **Settings** — store name, currency, logo, contact info, social links — saved to DB
-- **My Profile** — admin can update their own avatar, name, email, password
+| Home | Product page |
+|------|--------------|
+| ![Home page](screenshots/home.png) | ![Product page](screenshots/product-page.png) |
 
----
+| Cart | Admin dashboard |
+|------|-----------------|
+| ![Cart](screenshots/cart.png) | ![Admin dashboard](screenshots/Admin-dashboard.png) |
 
-### 📧 Emails & Notifications
-- **Order confirmation email** — sent automatically when customer places an order (COD or PayPal)
-- **Payment confirmed email** — sent when admin marks a COD order as paid
-- **Order cancelled email** — sent when admin cancels an order (includes red cancellation notice)
-- **Admin resend** — admin can manually resend receipt email at any time from the order modal
-- **OTP password reset email** — 6-digit code sent via Resend (branded HTML template)
-- **Admin-initiated OTP** — admin can send a password reset OTP to any customer from the Customers panel
-- All receipt emails include: order ID, date, customer info, itemized table, grand total, payment method + status badge, COD cash reminder (if applicable)
-- Email provider: **Resend** (HTTP-based, works on Render free tier — no SMTP port restrictions)
+More screenshots are in the [`screenshots/`](screenshots/) folder.
 
----
-
-### 🤖 AI Live Chat
-- Customer-facing live chat powered by Google Gemini AI
-- AI responds automatically to customer questions about products, orders, and the store
-- Logged-in customers get personalised responses based on their real order history
-- Admin can take over any conversation and reply manually
-- Admin can release conversation back to AI
-- Admin can close a resolved conversation (ticket closure)
-- Closed conversations are fully locked — no new messages, no edits, no deletes from either side
-- Customer sending a new message on a closed conversation auto-reopens it
-- Admin can manually reopen a closed conversation from the Live Chat panel
-- Messages can be edited (15-min window) and soft-deleted by sender; admin can edit or hard-delete any message (open conversations only)
-- All messages stored in DB (`conversations`, `conversation_messages` tables)
-
-#### AI Model Split
-| Feature | Model | Free Tier Limits |
-|---------|-------|------------------|
-| Live chat (customer messages) | `gemini-3.1-flash-lite-preview` | 500 RPD · 15 RPM · 250K TPM |
-| Admin features (product descriptions, semantic search, review summaries) | `gemini-2.5-flash-preview-05-20` | 20 RPD · 5 RPM · 250K TPM |
-
-> **RPD** = Requests Per Day · **RPM** = Requests Per Minute · **TPM** = Tokens Per Minute
->
-> Chat and admin AI features use separate models so each has its own independent quota. Hitting the limit on one does not affect the other.
->
-> To remove RPD limits entirely, add a billing account at https://aistudio.google.com — cost is fractions of a cent per message.
-
-### ⭐ Support Ratings _(distinct from product reviews)_
-- After admin closes a conversation, the customer receives a notification to rate their support experience
-- Customer submits a 1–5 star rating + optional comment from the Messages page
-- One rating per conversation, only allowed on closed conversations (enforced server-side)
-- Admin sees aggregate KPI (average score + total count) at the top of the Live Chat panel
-- Admin can manage all ratings — toggle each one **Public** or **Private**
-- Public ratings (with comments) appear as a **"What Customers Say"** testimonials section on the homepage
-- Customer names are masked server-side for privacy (e.g. `S*** B.`) — raw names never exposed publicly
-
-> **Product Reviews vs Support Ratings — not the same thing:**
-> - **Product Reviews** — a customer rates a *product* (stars + comment on the product page, admin can approve/reject/reply)
-> - **Support Ratings** — a customer rates a *support conversation* after it is resolved (how was the service?)
-
-### 🔒 Privacy & Compliance
-- Privacy Policy page (`/privacy`) — GDPR + Meta App Review compliant
-- Account data deletion endpoint — permanently removes all user data on request
-- Facebook OAuth compliant — app in Live mode, privacy policy URL set in Meta dashboard
-
-### 🚀 DevOps & Deployment
-- Fully Dockerized — 3-container setup (MySQL, Express backend, Nginx + React frontend)
-- CI/CD pipeline via GitHub Actions (`.github/workflows/ci.yml`)
-- Frontend deployed on Vercel (auto-deploy on push to `main`)
-- Backend deployed on Render (auto-deploy on push to `main`)
-- Database hosted on Aiven MySQL 8.4 — Amsterdam region (DigitalOcean infrastructure)
-- Idempotent DB migration script (`server/migrate.js`) — safe to run multiple times
-
----
-
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | React 19, Vite 8, React Router 7, Axios |
-| Backend | Node.js 24, Express.js 4 |
-| Database | MySQL 8.4 (Aiven cloud / XAMPP local) |
-| Auth | JWT (jsonwebtoken), bcryptjs, Passport.js, Google OAuth 2.0, Facebook OAuth 2.0 |
-| Payments | PayPal SDK (client-side), Cash on Delivery |
-| Email | Resend (order receipts, OTP, cancellations) |
-| AI | Google Gemini 3.1 Flash Lite (chat) + Gemini 2.5 Flash (admin features) |
-| File Upload | Cloudinary (product images, avatars) |
-| DevOps | Docker, Docker Compose, GitHub Actions |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Render |
-| Database Hosting | Aiven.io (free tier) |
+|-------|------------|
+| Frontend | React 19, Vite, React Router, Axios, Tailwind CSS 4, Framer Motion |
+| Backend | Node.js, Express 5, JWT, bcrypt, Passport (Google/Facebook OAuth) |
+| Database | MySQL 8 (or MariaDB 10.6+) |
+| Payments | PayPal (sandbox for learning) |
+| Optional | Gemini AI chat, Cloudinary uploads, Nodemailer email |
 
 ---
 
-## Project Structure
+## Getting started
 
-```
-samuel_store/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                   # GitHub Actions CI/CD pipeline
-├── client/                          # React frontend (Vite)
-│   ├── src/
-│   │   ├── api.js                   # Axios instance with JWT interceptor
-│   │   ├── App.jsx                  # Routes and layout
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   └── Toast.jsx
-│   │   ├── context/
-│   │   │   ├── AuthContext.jsx
-│   │   │   ├── CartContext.jsx
-│   │   │   └── SettingsContext.jsx
-│   │   └── pages/
-│   │       ├── Home.jsx
-│   │       ├── Products.jsx
-│   │       ├── ProductDetail.jsx
-│   │       ├── Cart.jsx
-│   │       ├── Checkout.jsx         # Saved address picker + PayPal + COD
-│   │       ├── OrderConfirmation.jsx
-│   │       ├── Orders.jsx
-│   │       ├── Login.jsx
-│   │       ├── Register.jsx
-│   │       ├── ForgotPassword.jsx   # 3-step OTP password reset
-│   │       ├── AuthCallback.jsx     # Google/Facebook OAuth redirect handler
-│   │       ├── PrivacyPolicy.jsx    # Privacy policy page (/privacy)
-│   │       ├── admin/               # Admin dashboard pages
-│   │       │   ├── AdminLayout.jsx
-│   │       │   ├── AdminOverview.jsx
-│   │       │   ├── AdminOrders.jsx
-│   │       │   ├── AdminCustomers.jsx
-│   │       │   ├── AdminProducts.jsx
-│   │       │   ├── AdminCategories.jsx
-│   │       │   ├── AdminInventory.jsx
-│   │       │   ├── AdminReviews.jsx
-│   │       │   ├── AdminBanners.jsx
-│   │       │   ├── AdminLiveChat.jsx
-│   │       │   ├── AdminReports.jsx
-│   │       │   ├── AdminSettings.jsx
-│   │       │   ├── AdminCoupons.jsx
-│   │       │   └── AdminProfile.jsx
-│   │       └── dashboard/           # Customer dashboard pages
-│   │           ├── Dashboard.jsx    # Sidebar + topbar layout
-│   │           ├── Overview.jsx     # Stats, recent orders, recommendations
-│   │           ├── DashOrders.jsx   # Order history + tracking + invoice
-│   │           ├── DashProfile.jsx  # Profile, avatar, security, activity
-│   │           ├── DashAddresses.jsx# Saved addresses (max 5)
-│   │           └── DashExtras.jsx   # Reviews, Notifications, Settings
-│   ├── Dockerfile                   # Multi-stage build → Nginx
-│   ├── nginx.conf                   # Nginx SPA config
-│   └── vite.config.js
-├── server/                          # Express backend
-│   ├── config/
-│   │   ├── db.js                    # MySQL2 connection pool (SSL-aware)
-│   │   └── passport.js              # Google + Facebook OAuth strategies
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── cartController.js
-│   │   ├── categoryController.js
-│   │   ├── orderController.js       # placeOrder + resendReceipt
-│   │   ├── productController.js
-│   │   └── settingsController.js
-│   ├── db/
-│   │   ├── schema.sql               # Database table definitions
-│   │   └── seed.sql                 # Sample data
-│   ├── middleware/
-│   │   ├── auth.js                  # JWT authenticate + requireAdmin
-│   │   ├── errorHandler.js          # Centralized error handler
-│   │   └── validate.js              # Required fields validation
-│   ├── models/
-│   │   ├── cartModel.js
-│   │   ├── categoryModel.js
-│   │   ├── orderModel.js
-│   │   ├── productModel.js
-│   │   └── userModel.js
-│   ├── routes/
-│   │   ├── admin.js                 # All admin-only routes
-│   │   ├── auth.js                  # Auth + OAuth + preferences
-│   │   ├── cart.js
-│   │   ├── categories.js
-│   │   ├── orders.js
-│   │   ├── products.js
-│   │   ├── settings.js
-│   │   ├── addresses.js             # Saved addresses (max 5)
-│   │   ├── reviews.js               # Customer reviews CRUD
-│   │   ├── notifications.js         # Customer notifications
-│   │   ├── banners.js               # Homepage banners
-│   │   ├── upload.js                # Cloudinary image upload
-│   │   └── ai.js                    # Gemini AI live chat
-│   ├── utils/
-│   │   ├── AppError.js              # Custom error class
-│   │   ├── asyncHandler.js          # Async try/catch wrapper
-│   │   └── emailTemplates.js        # buildReceiptHTML() branded email
-│   ├── Dockerfile
-│   ├── index.js                     # Express app entry point
-│   ├── migrate.js                   # Idempotent DB migration script
-│   ├── .env.example                 # Environment variable template
-│   └── setup-db.js                  # Local DB setup utility
-├── docker-compose.yml
-├── .gitignore
-└── README.md
-```
+### Prerequisites
 
----
+- [Node.js](https://nodejs.org/) 18 or newer, and npm
+- Git
+- A MySQL database — see the free options below
 
-## Prerequisites
-
-| Tool | Version | Download |
-|------|---------|----------|
-| Node.js | 22+ | https://nodejs.org |
-| npm | 8+ | Comes with Node.js |
-| Docker Desktop | Latest | https://www.docker.com/products/docker-desktop |
-| Git | 2.x | https://git-scm.com |
-| XAMPP (optional) | Latest | https://www.apachefriends.org (for local MySQL) |
-
----
-
-## Option 1 — Run with Docker (Recommended)
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/samuelbondo/ecommerce-web-app.git
+git clone https://github.com/Young-Devs-Ltd/ecommerce-web-app.git
 cd ecommerce-web-app
-docker-compose up --build
 ```
 
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:80 |
-| Backend API | http://localhost:5000/api/products |
-| MySQL | localhost:3307 (user: root, password: root) |
+### 2. Choose a free database
+
+You do **not** need a paid cloud database to learn with this project. Pick whichever option suits you:
+
+| Option | Cost | Notes |
+|--------|------|-------|
+| **Local MySQL 8** (recommended) | Free | Install from [mysql.com](https://dev.mysql.com/downloads/mysql/). Works offline, no account needed. |
+| **Docker MySQL** | Free | If you use Docker, `docker compose up -d db` starts MySQL 8 for you (see [Option B](#option-b-docker-recommended-if-you-have-docker)). |
+| **XAMPP / MariaDB** | Free | If you already use XAMPP, start its MySQL (MariaDB) service and use it instead. Default user is `root` with no password. |
+| **Free cloud MySQL** | Free tiers change often | Some providers offer small free MySQL-compatible tiers. Always check the provider's current pricing and limits before signing up, and note that some cloud databases require SSL connections, which may need extra configuration. For learning, a local database is simpler and more reliable. |
+
+> Earlier versions of this README suggested a specific free cloud database that is no longer offered on a free plan, so those instructions have been removed. Local and Docker setups above are the supported free paths.
+
+### 3. Set up the backend
 
 ```bash
-docker-compose down        # stop
-docker-compose down -v     # stop + delete data
-docker-compose up --build  # rebuild after changes
-```
-
----
-
-## Option 2 — Run Locally without Docker
-
-```bash
-git clone https://github.com/samuelbondo/ecommerce-web-app.git
-cd ecommerce-web-app
-
-# Setup database
-mysql -u root -p < server/db/schema.sql
-mysql -u root -p samuel_store < server/db/seed.sql
-
-# Backend
 cd server
-copy .env.example .env   # edit .env with your values
 npm install
-npm start
-
-# Frontend (new terminal)
-cd client
-# create client/.env with VITE_API_URL=http://localhost:5000/api
-npm install
-npm run dev
+cp .env.example .env
 ```
 
----
-
-## Environment Variables Reference
-
-### server/.env
+Open `server/.env` and set at least your database connection and a JWT secret:
 
 ```env
 PORT=5000
-NODE_ENV=development
-
-# Local MySQL (XAMPP)
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=
-DB_NAME=samuel_store
-
-# Production MySQL (Aiven)
-# DB_HOST=mysql-2701278c-ecommerce-web-app.h.aivencloud.com
-# DB_PORT=17137
-# DB_USER=avnadmin
-# DB_PASSWORD=<your_aiven_password>
-# DB_NAME=defaultdb
-
-JWT_SECRET=your_jwt_secret_key
-
-# Google OAuth (console.cloud.google.com)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
-
-# Facebook OAuth (developers.facebook.com)
-FACEBOOK_APP_ID=your_facebook_app_id
-FACEBOOK_APP_SECRET=your_facebook_app_secret
-FACEBOOK_CALLBACK_URL=http://localhost:5000/api/auth/facebook/callback
-
-# Resend — transactional emails (resend.com)
-RESEND_API_KEY=your_resend_api_key
-MAIL_FROM=no-reply@yourdomain.com
-
-# Cloudinary — image uploads (cloudinary.com)
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-# Google Gemini AI — live chat (aistudio.google.com)
-GEMINI_API_KEY=your_gemini_api_key
-
-# Frontend URL (used after OAuth redirect)
-FRONTEND_URL=http://localhost:5173
+DB_PASSWORD=your_mysql_password
+DB_NAME=ecommerce_db
+JWT_SECRET=change_this_to_a_long_random_string
+CLIENT_URL=http://localhost:5173
 ```
 
-### client/.env
+Everything else in `.env.example` (Google/Facebook OAuth, PayPal, Gemini, Cloudinary, email) is **optional** — the store runs without those keys, those specific features just stay disabled until you add your own free/sandbox keys.
 
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_PAYPAL_CLIENT_ID=your_paypal_client_id
+Create and seed the database:
+
+```bash
+npm run db:setup
 ```
 
----
+This creates the `ecommerce_db` database, all tables, and sample data (categories, 30+ products, coupons, and demo users).
 
-## Database
+Start the API:
 
-### Tables
-
-| Table | Description |
-|-------|-------------|
-| `categories` | Product categories |
-| `products` | Product catalog — includes `featured`, `visible` |
-| `product_images` | Multiple images per product with sort order |
-| `product_options` | Product option types (e.g. Size, Color) |
-| `product_variants` | Variant combinations with price, stock, SKU, image |
-| `users` | Registered users — includes OAuth IDs, avatar, notification prefs, status |
-| `orders` | Customer orders — includes payment method, status, customer snapshot |
-| `order_items` | Items within each order — includes variant info |
-| `cart` | Shopping cart items |
-| `addresses` | Customer saved addresses (max 5 per user) |
-| `reviews` | Product reviews — rating, comment, admin reply, status |
-| `notifications` | Per-user notifications with read status |
-| `otp_codes` | OTP codes for password reset (email, code, expires_at, used) |
-| `settings` | Store configuration key-value pairs |
-| `banners` | Homepage hero banners |
-| `payments` | Payment records linked to orders |
-| `cart_items` | Cart items (alternative cart structure) |
-| `conversations` | Live chat conversations (AI + admin takeover + close) |
-| `conversation_messages` | Individual messages — includes `edited_at`, `deleted_at` |
-| `conversation_ratings` | Post-resolution support ratings — includes `is_public` flag |
-
-### Migration script
-
-`server/migrate.js` — idempotent, safe to run multiple times.
-
-```cmd
-# Run against Aiven (production) — Windows cmd
-cd server
-set DB_HOST=mysql-2701278c-ecommerce-web-app.h.aivencloud.com
-set DB_PORT=17137
-set DB_USER=avnadmin
-set DB_PASSWORD=your_aiven_password
-set DB_NAME=defaultdb
-set DB_SSL=true
-node migrate.js
-
-# Run against local XAMPP
-cd server
-node migrate.js
+```bash
+npm run dev
 ```
 
----
+The API runs at `http://localhost:5000` (health check: `http://localhost:5000/api/health`).
 
-## API Endpoints
+### 4. Set up the frontend
 
-### Public
+In a second terminal:
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/products` | List all visible products |
-| GET | `/api/products/:id` | Get product by ID (with images + variants) |
-| GET | `/api/categories` | List all categories |
-| GET | `/api/banners` | List active homepage banners |
-| GET | `/api/settings` | Get store settings (name, currency, logo, etc.) |
-| POST | `/api/auth/register` | Register new user |
-| POST | `/api/auth/login` | Login — returns JWT token |
-| GET | `/api/auth/google` | Redirect to Google OAuth |
-| GET | `/api/auth/google/callback` | Google OAuth callback |
-| GET | `/api/auth/facebook` | Redirect to Facebook OAuth |
-| GET | `/api/auth/facebook/callback` | Facebook OAuth callback |
-| POST | `/api/auth/forgot-password` | Send 6-digit OTP to email |
-| POST | `/api/auth/verify-otp` | Verify OTP — returns reset token |
-| POST | `/api/auth/reset-password` | Set new password using reset token |
-| GET | `/privacy` | Privacy policy page (frontend route) |
-
-### Protected (requires JWT)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/cart/:user_id` | Get user's cart |
-| POST | `/api/cart` | Add item to cart |
-| PUT | `/api/cart/:id` | Update cart item quantity |
-| DELETE | `/api/cart/:id` | Remove cart item |
-| POST | `/api/orders` | Place an order (triggers receipt email) |
-| GET | `/api/orders/:user_id` | Get user's orders |
-| GET | `/api/auth/preferences` | Get notification preferences |
-| PUT | `/api/auth/preferences` | Save notification preferences |
-| POST | `/api/auth/set-password` | OAuth user sets a password |
-| POST | `/api/auth/link-google` | Link Google to email account |
-| GET | `/api/addresses` | Get saved addresses |
-| POST | `/api/addresses` | Add address (max 5) |
-| PUT | `/api/addresses/:id` | Update address |
-| PUT | `/api/addresses/:id/default` | Set default address |
-| DELETE | `/api/addresses/:id` | Delete address |
-| GET | `/api/reviews/my` | Get own reviews |
-| POST | `/api/reviews` | Submit a review |
-| PUT | `/api/reviews/:id` | Edit own review |
-| DELETE | `/api/reviews/:id` | Delete own review |
-| GET | `/api/notifications` | Get notifications |
-| PUT | `/api/notifications/:id/read` | Mark one as read |
-| PUT | `/api/notifications/read-all` | Mark all as read |
-| DELETE | `/api/notifications/:id` | Delete notification |
-| POST | `/api/ai/chat` | Send message to Gemini AI live chat |
-| GET | `/api/ai/chat/poll` | Poll for new admin messages (4s interval) |
-| GET | `/api/ai/chat/history` | Load conversation history |
-| PATCH | `/api/ai/chat/messages/:id` | Edit own message (15-min window) |
-| DELETE | `/api/ai/chat/messages/:id` | Soft-delete own message |
-| POST | `/api/ai/chat/rate` | Submit support rating (closed conversations only) |
-| GET | `/api/ai/chat/rate` | Get own rating for a conversation |
-| GET | `/api/ai/chat/ratings/public` | Public support ratings for homepage testimonials |
-| DELETE | `/api/auth/delete-data` | Permanently delete account + all user data |
-
----
-
-### Admin Only (requires JWT + admin role)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/stats` | Dashboard statistics |
-| GET | `/api/admin/monthly-revenue` | Monthly revenue chart data (last 6 months) |
-| GET | `/api/admin/top-products` | Top 5 best-selling products |
-| GET | `/api/admin/products` | List all products |
-| POST | `/api/admin/products` | Create product |
-| PUT | `/api/admin/products/:id` | Update product |
-| DELETE | `/api/admin/products/:id` | Delete product |
-| POST | `/api/admin/products/:id/duplicate` | Duplicate product |
-| PUT | `/api/admin/products/:id/featured` | Toggle featured |
-| PUT | `/api/admin/products/:id/visible` | Toggle visibility |
-| GET | `/api/admin/products/:id/images` | Get product images |
-| POST | `/api/admin/products/:id/images` | Add product image |
-| PUT | `/api/admin/products/:id/images/reorder` | Reorder images |
-| DELETE | `/api/admin/products/:id/images/:imageId` | Delete image |
-| GET | `/api/admin/products/:id/variants` | Get variants |
-| POST | `/api/admin/products/:id/variants` | Add variant |
-| PUT | `/api/admin/products/:id/variants/:variantId` | Update variant |
-| DELETE | `/api/admin/products/:id/variants/:variantId` | Delete variant |
-| GET | `/api/admin/categories` | List categories with product count |
-| POST | `/api/admin/categories` | Create category |
-| PUT | `/api/admin/categories/:id` | Update category |
-| DELETE | `/api/admin/categories/:id` | Delete category |
-| GET | `/api/admin/orders` | List all orders with items |
-| PUT | `/api/admin/orders/:id/status` | Update delivery status (sends email on cancel) |
-| PUT | `/api/admin/orders/:id/payment-status` | Update payment status (sends email on paid) |
-| POST | `/api/admin/orders/:id/resend-receipt` | Resend receipt email to customer |
-| PUT | `/api/admin/orders/bulk-status` | Bulk update order status |
-| DELETE | `/api/admin/orders/:id` | Delete order |
-| GET | `/api/admin/customers` | List all customers with order stats |
-| GET | `/api/admin/customers/:id` | Get customer detail + order history |
-| PUT | `/api/admin/customers/:id` | Update customer info |
-| PUT | `/api/admin/customers/:id/role` | Change customer role |
-| PUT | `/api/admin/customers/:id/status` | Suspend / activate customer |
-| PUT | `/api/admin/customers/:id/notes` | Save admin notes |
-| PUT | `/api/admin/customers/:id/avatar` | Update customer avatar |
-| PUT | `/api/admin/customers/:id/reset-password` | Reset customer password |
-| POST | `/api/admin/customers/:id/send-reset-link` | Send OTP reset email to customer |
-| DELETE | `/api/admin/customers/:id` | Delete customer |
-| GET | `/api/admin/inventory` | List all products sorted by stock |
-| PUT | `/api/admin/inventory/:id` | Update product stock |
-| GET | `/api/admin/reviews` | List all reviews |
-| PUT | `/api/admin/reviews/:id/status` | Approve / reject review |
-| PUT | `/api/admin/reviews/:id/reply` | Admin reply to review |
-| DELETE | `/api/admin/reviews/:id` | Delete review |
-| GET | `/api/admin/settings` | Get store settings |
-| POST | `/api/admin/settings` | Save store settings |
-| GET | `/api/admin/conversations` | List all live chat conversations |
-| GET | `/api/admin/conversations/:id/messages` | Get messages for a conversation |
-| POST | `/api/admin/conversations/:id/takeover` | Admin takes over from AI |
-| POST | `/api/admin/conversations/:id/release` | Release back to AI |
-| POST | `/api/admin/conversations/:id/close` | Close conversation + notify customer to rate |
-| POST | `/api/admin/conversations/:id/reopen` | Reopen a closed conversation |
-| POST | `/api/admin/conversations/:id/reply` | Admin sends a reply |
-| PATCH | `/api/admin/conversations/:convId/messages/:id` | Admin edits any message |
-| DELETE | `/api/admin/conversations/:convId/messages/:id` | Admin hard-deletes any message |
-| DELETE | `/api/admin/conversations/:id` | Delete conversation |
-| GET | `/api/admin/conversations/ratings` | Support rating KPI (avg + total) |
-| GET | `/api/admin/conversations/ratings/all` | List all ratings with customer info |
-| PATCH | `/api/admin/conversations/ratings/:id/public` | Toggle rating public / private |
-
----
-
-## Email — Resend
-
-Samuel Store uses **Resend** for all transactional emails — works on Render free tier (no SMTP port restrictions).
-
-### Emails sent automatically
-| Trigger | Subject |
-|---------|---------|
-| Customer places order | ✅ Order Confirmed — #ID \| Samuel Store |
-| Admin marks COD as paid | ✅ Payment Confirmed — Order #ID \| Samuel Store |
-| Admin cancels order | ❌ Order #ID Cancelled \| Samuel Store |
-| Admin resends manually | 🧾 Your Receipt — Order #ID \| Samuel Store |
-| OTP password reset | Your Samuel Store password reset code |
-
-### Setup
-1. Create account at https://resend.com
-2. Add and verify your sending domain
-3. Go to **API Keys** → Create API key
-4. Set in Render env vars: `RESEND_API_KEY` and `MAIL_FROM`
-
----
-
-## Live Chat — Conversation States
-
-| Status | Who is handling | Customer can send? | Admin can reply? |
-|--------|----------------|-------------------|------------------|
-| `open` | AI | Yes | No — must take over first |
-| `taken_over` | Admin | Yes | Yes |
-| `closed` | Nobody — resolved | Sending auto-reopens | No — must reopen first |
-
----
-
-## Reviews — Eligibility Rules
-
-- Customer must have at least one non-cancelled order containing the product
-- One review per product per user (enforced server-side — returns 409 on duplicate)
-- Review button appears per item in Order History for eligible orders
-- Once reviewed, button is replaced with ✓ Reviewed label
-- Admin can approve, reject, or reply to any review from the Admin Reviews panel
-
----
-
-## Authentication Flow
-
-### OTP Forgot Password
-```
-Step 1 — Enter email
-  POST /auth/forgot-password
-  → 6-digit OTP generated, stored in otp_codes (expires 10 min)
-  → Branded email sent via Resend
-
-Step 2 — Enter OTP code
-  POST /auth/verify-otp
-  → Validates code (expiry + used flag)
-  → Returns resetToken (JWT, 5 min, purpose: reset)
-
-Step 3 — Set new password
-  POST /auth/reset-password
-  → Verifies resetToken → bcrypt hashes password → updates DB
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev
 ```
 
----
+Open `http://localhost:5173` in your browser.
 
-## Security
+### 5. Log in with the demo accounts
 
-| Feature | Implementation |
-|---------|---------------|
-| Password hashing | bcryptjs (salt rounds: 10) |
-| Authentication | JWT tokens (7-day expiry) |
-| Google OAuth | passport-google-oauth20 |
-| Facebook OAuth | passport-facebook (Meta App Review compliant) |
-| OTP codes | 6-digit, 10-min expiry, single-use |
-| Reset tokens | Short-lived JWT (5 min), purpose-scoped |
-| Authorization | `authenticate`, `requireAdmin` middleware |
-| SQL injection | Parameterized queries via mysql2 |
-| Input validation | `validate` middleware on all POST routes |
-| Secrets | Environment variables only — never committed |
-| Chat message edit | 15-minute window, sender only, enforced server-side; blocked on closed conversations |
-| Chat message delete | Soft-delete (audit trail preserved); admin hard-delete for moderation; blocked on closed conversations |
-| Closed conversations | Fully locked — no new messages, edits, or deletes until reopened |
-| Support ratings | One per conversation, only on closed conversations, JWT required |
-| Rating privacy | `is_public` defaults to `0` — admin must explicitly publish; names masked server-side |
-| Data deletion | `DELETE /api/auth/delete-data` — full cascade wipe |
+The seed data creates two demo accounts for local learning:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@store.com` | `Admin@123` |
+| Customer | `john@example.com` | `Customer@123` |
+
+> ⚠️ These are public demo credentials for **local learning only**. Never deploy this app publicly with them — change or remove the seeded users first.
 
 ---
 
-## Deployment
+## Option B: Docker (recommended if you have Docker)
 
-### Render (Backend)
-1. Go to https://render.com → New → Web Service
-2. Connect: `samuelbondo/ecommerce-web-app`
-3. Root Directory: `server` | Runtime: `Node` | Start: `node index.js`
-4. Set all environment variables from the reference above
+Run the frontend, backend, and MySQL together:
 
-### Vercel (Frontend)
-1. Go to https://vercel.com → Add New Project
-2. Import: `samuelbondo/ecommerce-web-app`
-3. Root Directory: `client` | Framework: Vite
-4. Set: `VITE_API_URL=https://samuel-store-server.onrender.com/api`
-5. Set: `VITE_PAYPAL_CLIENT_ID=your_paypal_client_id`
+```bash
+docker compose up --build
+```
 
----
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5000`
+- MySQL: `localhost:3307` (user `root`, password `rootpassword`, database `ecommerce_db`)
+
+Then load the sample data once:
+
+```bash
+docker compose exec server npm run db:setup
+```
+
+Stop everything with `docker compose down` (add `-v` to also delete the database volume).
+
+## Project structure
+
+```text
+ecommerce-web-app/
+├── client/            # React frontend (Vite + Tailwind CSS)
+│   └── src/           # Pages, components, context, services
+├── server/            # Node.js + Express API
+│   ├── src/           # Routes, controllers, middleware, config
+│   └── database/      # schema.sql and seed.sql
+├── screenshots/       # Screenshots used in this README
+└── docker-compose.yml # Full stack with Docker
+```
+
+## Optional integrations
+
+All of these are free or sandbox-based and entirely optional:
+
+- **PayPal sandbox** — create a free developer account at [developer.paypal.com](https://developer.paypal.com/) and add the sandbox client ID/secret to enable checkout payments.
+- **Google / Facebook login** — create free OAuth apps and add the client IDs/secrets.
+- **Gemini AI chat** — get a free API key from [Google AI Studio](https://aistudio.google.com/) to enable the shopping assistant. See [`AI_FEATURES.md`](AI_FEATURES.md).
+- **Cloudinary** — free tier for product image uploads.
+- **Email** — any SMTP account works for order/password emails via Nodemailer.
 
 ## Troubleshooting
 
-**Order confirmation email not received**
-- Check Resend dashboard logs for delivery status
-- Verify `RESEND_API_KEY` and `MAIL_FROM` are set in Render env vars
-- `MAIL_FROM` domain must be verified in Resend dashboard
-- Check spam/junk folder
+- **`ER_ACCESS_DENIED_ERROR`** — the `DB_USER`/`DB_PASSWORD` in `server/.env` don't match your MySQL login. Test them by logging in to MySQL manually.
+- **`ECONNREFUSED 127.0.0.1:3306`** — MySQL isn't running, or (with Docker) you should use port `3307` from your host machine.
+- **Port already in use** — something else is on 5000 or 5173. Change `PORT` in `server/.env` or stop the other process.
+- **Frontend loads but products don't** — check the API health endpoint, then confirm you ran `npm run db:setup` and that `VITE_API_URL` in `client/.env` points to the API.
 
-**OTP email not received**
-- Same as above — Resend handles OTP emails too
-- OTP expires in 10 minutes — request a new one if expired
+## Contributing
 
-**Google login fails**
-- Verify `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` in Render
-- Callback URL must match exactly: `https://samuel-store-server.onrender.com/api/auth/google/callback`
+Students and learners are especially welcome — this project exists for learning.
 
-**Facebook login fails**
-- Verify `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_CALLBACK_URL` in Render
-- App must be in Live mode for non-tester users
-- Privacy Policy URL must be set in Meta App Dashboard: `https://samuel-store.vercel.app/privacy`
+1. Fork the repository and create a branch: `git checkout -b feature/my-improvement`
+2. Make your change, and test it locally (frontend and backend).
+3. Commit with a clear message, push to your fork, and open a pull request describing what you changed and why.
 
-**AI chat returns an error message**
-- The free tier has daily request limits (RPD). `gemini-3.1-flash-lite-preview` allows 500 requests/day for chat; `gemini-2.5-flash-preview-05-20` allows 20/day for admin features
-- If the limit is hit, the actual error appears in the chat bubble (not a generic message)
-- Check Render logs for `Gemini chatAssistant error:` to see the exact cause
-- To remove all RPD limits: add billing at https://aistudio.google.com
+Good first contributions: fixing typos or unclear docs, improving accessibility, adding tests, translating UI text, or picking an open issue labeled `good first issue`. Please don't commit real API keys, passwords, or `.env` files.
 
-**Customer cannot submit a review**
-- Reviews require at least one non-cancelled order containing that product
-- Cancelled orders do not qualify
-- One review per product per user — if already reviewed, the button shows ✓ Reviewed
-- The Review button only appears in Order History, not on the product page directly
+## License
 
-**Backend returns `{"error":"Internal server error"}`**
-- Check Render logs for the actual error
-- Verify all environment variables are set in Render dashboard
-- Confirm Aiven database is running (free tier may power off after inactivity)
+This project is released under the [MIT License](LICENSE) — you are free to use, copy, modify, and share it for learning and beyond, as long as you keep the copyright and license notice. See the [`LICENSE`](LICENSE) file for details.
 
-**Frontend shows no products / orders stuck loading**
-- Render free instance may be sleeping — wait 30–50 seconds and refresh
-- Check browser DevTools → Network tab for the failing request and status code
+## About Young Devs Ltd
 
-**Docker containers won't start**
-- Run `docker-compose down -v` then `docker-compose up --build`
-- Make sure ports 80, 5000, and 3307 are not already in use
+Young Devs Ltd provides software, websites, and practical technology training for schools, businesses, churches, and organizations.
 
----
-
-## Privacy & Data Deletion
-
-Samuel Store is compliant with Meta's App Review requirements and GDPR basics.
-
-| Resource | URL |
-|----------|-----|
-| Privacy Policy | https://samuel-store.vercel.app/privacy |
-| Data Deletion Endpoint | `DELETE https://samuel-store-server.onrender.com/api/auth/delete-data` |
-
-The deletion endpoint requires a valid JWT (`Authorization: Bearer <token>`) and permanently removes:
-- User account row
-- All orders and order items
-- Cart items
-- Saved addresses
-- Reviews
-- Notifications
-- OTP codes
-
----
-
-## Author
-
-**Samuel Bondo**
-UNILAK — Faculty of Computing and Information Sciences
+- Website: https://youngdevsofficial.com
+- Email: info@youngdevsofficial.com
+- Location: Nyanza, Rwanda
