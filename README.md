@@ -4,6 +4,8 @@ This is a full stack e-commerce web application built with **React (Vite)**, **N
 
 Read the code. Run the store on your computer. Change things and see what happens. That is how you learn.
 
+
+
 ## What is already in the project
 
 * Product catalog with categories, search, filtering, sorting, and pagination
@@ -177,3 +179,4 @@ Young Devs Ltd builds software and websites, including e-commerce and school man
 * WhatsApp: [+250 794 047 261](https://wa.me/250794047261)
 * Email: info@youngdevsofficial.com
 * Location: Nyanza, Rwanda
+**Developer:** Samuel Bondo. This project is shared by Young Devs Ltd as an open source learning project for students and learners.
